@@ -15,8 +15,10 @@ export const EVENTO_ESTILO = {
   // Pase 740: Black Friday (se abre y se cierra solo por fecha, ver truco-backend/src/promociones.js).
   black_friday: { fondo: 'linear-gradient(135deg, #222222, #050505)', borde: '#F5B041', color: '#FFD668', icono: '/assets/images/regalo.png', etiqueta: 'BLACK FRIDAY' },
   // Pase 744: Día Nacional del Mate (30/11): celeste y blanco con el Sol de Mayo. Regalo automático al abrir el lobby (ver truco-backend/src/eventoMate.js).
-  dia_del_mate: { fondo: 'linear-gradient(135deg, #3E8CC4, #1B4F82)', borde: '#FFFFFF', color: '#FFE9A8', icono: '/assets/images/evento-dia-del-mate.png', etiqueta: 'DÍA DEL MATE' },
+  dia_del_mate: { fondo: 'linear-gradient(135deg, #3E8CC4, #1B4F82)', borde: '#FFFFFF', color: '#FFE9A8', icono: '/assets/images/evento-dia-del-mate.png', etiqueta: 'DÍA DEL MATE', personajes: { izquierda: '/assets/images/evento-mate-gaucha.png', derecha: '/assets/images/evento-mate-gaucho.png' } },
 };
+// Pase 782: Día Nacional del Gaucho (6/12): mismos personajes del Día del Mate sobre fondo cuero; trae `versos` que rotan en el cartel.
+EVENTO_ESTILO.dia_del_gaucho = { fondo: 'linear-gradient(135deg, #7A4824, #4A2810)', borde: '#F5D58A', color: '#F5D58A', icono: '/assets/images/evento-mate-gaucho.png', etiqueta: 'DÍA DEL GAUCHO', personajes: { izquierda: '/assets/images/evento-mate-gaucha.png', derecha: '/assets/images/evento-mate-gaucho.png' } };
 const EVENTO_POR_DEFECTO = { fondo: 'linear-gradient(135deg, #4A3226, #2E1F17)', borde: '#C9A66B', color: '#C9A66B', icono: '/assets/images/icono-misiones.png', etiqueta: 'EVENTO' };
 
 export const CSS_EVENTOS = `
@@ -138,6 +140,25 @@ function PiezasSolDeMayo({ rangoMax }) {
   );
 }
 
+// Pase 782: verso que cambia solo cada `segundos` (el índice sale del reloj: todos ven el mismo a la vez).
+function VersoRotativo({ versos, segundos = 180 }) {
+  const indiceAhora = () => Math.floor(Date.now() / (Math.max(30, segundos) * 1000)) % versos.length;
+  const [i, setI] = useState(indiceAhora);
+  useEffect(() => {
+    const id = setInterval(() => setI(indiceAhora()), 5000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [versos.length, segundos]);
+  const v = versos[i % versos.length];
+  if (!v) return null;
+  return (
+    <div style={estilos.versoCaja} aria-label={`Verso: ${v.lineas.join(' ')}. ${v.autor}, ${v.obra}`}>
+      <div style={estilos.versoTexto}>{v.lineas.map((l) => <div key={l}>{l}</div>)}</div>
+      <div style={estilos.versoAutor}>{`${v.autor} · ${v.obra}`}</div>
+    </div>
+  );
+}
+
 export function EventoDetalle({ e, rangoMax = 1 }) {
   const est = EVENTO_ESTILO[e.id] || EVENTO_POR_DEFECTO;
   const prog = e.meta ? Math.min(1, (e.actual || 0) / e.meta) : null;
@@ -148,17 +169,21 @@ export function EventoDetalle({ e, rangoMax = 1 }) {
       <div style={{ ...estilos.eventoHeroe, background: sol ? `repeating-conic-gradient(from 0deg at 16% 50%, rgba(255, 214, 102, 0.20) 0deg 7.5deg, rgba(255, 214, 102, 0) 7.5deg 15deg), ${est.fondo}` : est.fondo, borderColor: est.borde, ...(sol ? { padding: '24px 16px' } : {}) }}>
         {sol && <span aria-hidden="true" style={{ ...estilos.bandera, top: 0 }} />}
         {sol && <span aria-hidden="true" style={{ ...estilos.bandera, bottom: 0 }} />}
-        <img src={est.icono} alt="" draggable={false} className="ev-icono" style={estilos.eventoHeroeIcono} />
+        {est.personajes
+          ? <img src={est.personajes.izquierda} alt="" draggable={false} className="ev-icono" style={estilos.eventoHeroePersonaje} />
+          : <img src={est.icono} alt="" draggable={false} className="ev-icono" style={estilos.eventoHeroeIcono} />}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ ...estilos.eventoCardEtiqueta, color: est.color }}>{est.etiqueta}</div>
           <div style={estilos.eventoHeroeTitulo}>{e.titulo}</div>
           <div style={estilos.eventoCardChip}>{e.abierto ? `${e.reclamado ? '✓ Reclamado · ' : ''}Hasta ${fechaCorta(e.hasta)} · ${faltaEvento(e.hasta, true)}` : 'Evento cerrado'}</div>
         </div>
+        {est.personajes && <img src={est.personajes.derecha} alt="" draggable={false} className="ev-icono" style={{ ...estilos.eventoHeroePersonaje, animationDelay: '0.6s' }} />}
         {e.abierto && <span className="ev-destello" aria-hidden="true" style={{ left: '9%', top: '16%' }}>✦</span>}
         {e.abierto && <span className="ev-destello" aria-hidden="true" style={{ left: '88%', top: '30%', fontSize: 14, animationDelay: '1.2s' }}>✦</span>}
       </div>
       <div style={estilos.cuerpoPergamino}>
         <div style={estilos.eventoDetalleTexto}>{e.texto}</div>
+        {e.versos && e.versos.length > 0 && e.abierto && <VersoRotativo versos={e.versos} segundos={e.rotar_seg} />}
         {prog !== null && (
           <div>
             <div style={estilos.eventoDetalleBarra}><div style={{ ...estilos.eventoDetalleBarraRelleno, width: `${Math.round(prog * 100)}%` }} /></div>
@@ -196,6 +221,11 @@ const estilos = {
   bandera: { position: 'absolute', left: 0, right: 0, height: 9, background: 'linear-gradient(to bottom, #75AADB 0 33%, #FFFFFF 33% 66%, #75AADB 66% 100%)' },
   eventoHeroe: { position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 16, border: '2.5px solid' },
   eventoHeroeIcono: { width: 100, height: 100, objectFit: 'contain', flexShrink: 0 },
+  // Pase 781: la gaucha y el gaucho (con su mate) flanquean el texto en el cartel del Día del Mate.
+  versoCaja: { padding: '10px 14px', borderRadius: 10, background: 'rgba(107,62,30,0.12)', border: '2px solid rgba(107,62,30,0.35)', textAlign: 'center' },
+  versoTexto: { fontFamily: "'Nunito', sans-serif", fontWeight: 700, fontSize: 14, lineHeight: 1.45, color: '#4A2C2A', fontStyle: 'italic' },
+  versoAutor: { fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 12, color: '#B9770E', marginTop: 6 },
+  eventoHeroePersonaje: { width: 84, height: 118, objectFit: 'contain', flexShrink: 0, alignSelf: 'flex-end', marginBottom: -16 },
   eventoHeroeTitulo: { fontFamily: "'Fredoka', sans-serif", fontWeight: 700, fontSize: 24, lineHeight: 1.1, color: '#FFF8ED', margin: '2px 0 8px' },
   eventoDetalleTexto: { fontFamily: "'Nunito', sans-serif", fontWeight: 700, fontSize: 14, lineHeight: 1.4, color: '#4A3226' },
   eventoDetalleBarra: { height: 14, borderRadius: 9, border: '2px solid #000', background: '#2a1c14', overflow: 'hidden' },
