@@ -191,6 +191,18 @@ export function EventoDetalle({ e, rangoMax = 1 }) {
           </div>
         )}
         {e.premio && <div style={estilos.eventoPremio}>{`Premio: ${e.premio}${e.premioDisponible === false ? ' (se suma pronto)' : ''}`}</div>}
+        {e.id === 'pionero' && e.premioDisponible !== false && (() => {
+          // Pase 783: se ven el anillo y el banner que se lleva; atenuados hasta que la cuenta los consigue.
+          const anillo = ANILLOS.find((a) => a.id === 'pionero-liga');
+          const banner = BANNERS.find((b) => b.id === 'pionero-liga');
+          if (!anillo || !banner) return null;
+          return (
+            <div style={estilos.premioVista} aria-label="Anillo y banner Pionero de la Liga">
+              <img src={anillo.imagen} alt="Anillo Pionero de la Liga" draggable={false} style={{ ...estilos.premioAnillo, ...(e.reclamado ? null : estilos.premioApagado) }} />
+              <img src={banner.imagen} alt="Banner Pionero de la Liga" draggable={false} style={{ ...estilos.premioBanner, ...(e.reclamado ? null : estilos.premioApagado) }} />
+            </div>
+          );
+        })()}
         {e.como && e.como.length > 0 && (
           <div>
             <div style={estilos.eventosTitulo}>Cómo participar</div>
@@ -231,6 +243,10 @@ const estilos = {
   eventoDetalleBarra: { height: 14, borderRadius: 9, border: '2px solid #000', background: '#2a1c14', overflow: 'hidden' },
   eventoDetalleBarraRelleno: { height: '100%', background: C.dorado },
   eventoPremio: { fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 14, color: '#B9770E' },
+  premioVista: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: -4 },
+  premioAnillo: { width: 76, height: 76, objectFit: 'contain', flexShrink: 0 },
+  premioBanner: { height: 76, width: 'auto', maxWidth: '60%', objectFit: 'contain', flexShrink: 1 },
+  premioApagado: { opacity: 0.55, filter: 'grayscale(0.6)' },
   eventosTitulo: { fontFamily: "'Fredoka', sans-serif", fontWeight: 700, fontSize: 16, color: C.chocolate, marginBottom: 8 },
   eventoProgreso: { fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 12.5, color: '#B9770E', marginTop: 3 },
   lista: { margin: 0, paddingLeft: 20, fontFamily: "'Nunito', sans-serif", fontWeight: 600, fontSize: 13, color: '#5a4a45', lineHeight: 1.5 },

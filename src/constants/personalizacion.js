@@ -10,6 +10,7 @@ const LIBRE = { precio: 0, rangoMin: null, soloSponsor: false };
 const KIT = { ...LIBRE, soloKit: true };   // Pase 523: exclusivo del Kit de Fundador/Beta Tester
 const SPONSOR = { ...LIBRE, soloSponsor: true };   // Pase 563: solo quien donó en Cafecito (usuario.es_sponsor)
 const DIA_MATE = { ...LIBRE, soloDiaMate: true };   // Pase 744: dorso conmemorativo del Día Nacional del Mate (30/11/2026): se desbloquea al reclamar el regalo del evento (usuario.dia_mate)
+const PIONERO_LIGA = { ...LIBRE, soloPioneroLiga: true };   // Pase 783: anillo y banner del evento Pionero de la Liga: se desbloquean al cumplir la meta de partidas de Liga (usuario.pionero_liga)
 const PRIMERA_COMPRA = { ...LIBRE, soloPrimeraCompra: true };   // Pase 707: "Pack Primera Compra": se entrega al acreditarse la primera compra de mates (usuario.primera_compra)
 // Pase 628: set "Sol de Mayo": se desbloquea por el mayor rango alcanzado en la Liga (usuario.rango_max): dorso Gaucho (4), banner Caudillo (8), anillo Martín Fierro (10).
 
@@ -21,6 +22,7 @@ export const ANILLOS = [
   { id: 'tester', nombre: 'Beta Tester', imagen: BASE + '/anillos/anillo_tester.png', hueco: 0.635, ...KIT },
   { id: 'pionero', nombre: 'Sol de Mayo', imagen: BASE + '/anillos/anillo_pionero.webp', hueco: 0.547, escalaHeader: 1.25, ...LIBRE, rangoMin: 10 },
   { id: 'primera-compra', nombre: 'Pack Primera Compra', imagen: BASE + '/anillos/anillo_primera-compra.webp', hueco: 0.75, ...PRIMERA_COMPRA },
+  { id: 'pionero-liga', nombre: 'Pionero de la Liga', imagen: BASE + '/anillos/anillo_pionero-liga.webp', hueco: 0.635, ...PIONERO_LIGA },
 ];
 
 export const BANNERS = [
@@ -29,6 +31,7 @@ export const BANNERS = [
   { id: 'tester', nombre: 'Beta Tester', imagen: BASE + '/banners/banner_tester.png', proporcion: 480 / 230, margenInterior: { x: 0.075, y: 0.13 }, ...KIT },
   { id: 'pionero', nombre: 'Sol de Mayo', imagen: BASE + '/banners/banner_palabra_gaucho.webp', proporcion: 1120 / 619, margenInterior: { x: 0.075, y: 0.13 }, ...LIBRE, rangoMin: 8 },
   { id: 'primera-compra', nombre: 'Pack Primera Compra', imagen: BASE + '/banners/banner_primera-compra.webp', proporcion: 400 / 230, margenInterior: { x: 0.075, y: 0.13 }, ...PRIMERA_COMPRA },
+  { id: 'pionero-liga', nombre: 'Pionero de la Liga', imagen: BASE + '/banners/banner_pionero-liga.webp', proporcion: 500 / 230, margenInterior: { x: 0.075, y: 0.13 }, ...PIONERO_LIGA },
 ];
 
 export const MAZOS = [
@@ -58,7 +61,7 @@ export const mazoPorId = (id) => MAZOS.find(m => m.id === id) || MAZOS_PACK.find
 
 // Disponible = no es del kit (o la cuenta lo tiene) y no es de sponsors (o la cuenta donó). El backend vuelve a validar.
 export const estaDisponible = (item, ctx) =>
-  !(item.soloKit && !(ctx && ctx.kitFundador)) && !(item.soloSponsor && !(ctx && ctx.esSponsor)) && !(item.soloPrimeraCompra && !(ctx && ctx.primeraCompra)) && !(item.soloDiaMate && !(ctx && ctx.diaMate)) && !(item.rangoMin && !((ctx && ctx.rangoId) >= item.rangoMin));
+  !(item.soloKit && !(ctx && ctx.kitFundador)) && !(item.soloSponsor && !(ctx && ctx.esSponsor)) && !(item.soloPrimeraCompra && !(ctx && ctx.primeraCompra)) && !(item.soloDiaMate && !(ctx && ctx.diaMate)) && !(item.soloPioneroLiga && !(ctx && ctx.pioneroLiga)) && !(item.rangoMin && !((ctx && ctx.rangoId) >= item.rangoMin));
 
 // Anillo a dibujar alrededor de un avatar: el elegido o el de su rango (`rangoAssets` = { anillo, hueco }).
 export const resolverAnillo = (anilloId, rangoAssets) => {

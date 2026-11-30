@@ -50,6 +50,7 @@ export default function SelectorPersonalizacion({ usuario, token, recargarPerfil
   const esSponsor = !!(usuario && usuario.es_sponsor);
   const primeraCompra = !!(usuario && usuario.primera_compra);   // Pase 707
   const diaMate = !!(usuario && usuario.dia_mate);   // Pase 744: reclamó el regalo del Día Nacional del Mate
+  const pioneroLiga = !!(usuario && usuario.pionero_liga);   // Pase 783: cumplió la meta del evento Pionero de la Liga
   const rangoId = (usuario && usuario.rango_max) || 0;   // Pase 628: mayor rango alcanzado (desbloquea el set Sol de Mayo)
 
   // Sincroniza con lo guardado en la cuenta cada vez que llega el perfil.
@@ -69,7 +70,7 @@ export default function SelectorPersonalizacion({ usuario, token, recargarPerfil
   };
 
   const elegir = async (campo, item) => {
-    if (!estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, rangoId })) {
+    if (!estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, pioneroLiga, rangoId })) {
       if (item.soloSponsor) {
         const apoyar = await confirmarPopup({
           titulo: 'Diseño de Sponsor',
@@ -83,6 +84,12 @@ export default function SelectorPersonalizacion({ usuario, token, recargarPerfil
         mostrarAviso({
           titulo: 'Pack Primera Compra',
           mensaje: 'Es el regalo por tu primera compra de mates: el anillo, el banner y el dorso se desbloquean solos apenas se acredita tu primera compra en la Tienda.',
+          botones: [{ texto: 'Entendido', tipo: 'dorado' }],
+        });
+      } else if (item.soloPioneroLiga) {
+        mostrarAviso({
+          titulo: 'Pionero de la Liga',
+          mensaje: 'Es el premio del evento Pionero de la Liga: se desbloquea al completar las partidas de Liga Criolla que pide el evento mientras está abierto. Después no se consigue.',
           botones: [{ texto: 'Entendido', tipo: 'dorado' }],
         });
       } else if (item.rangoMin) {
@@ -133,8 +140,8 @@ export default function SelectorPersonalizacion({ usuario, token, recargarPerfil
           )}
           <div style={estilos.fila}>
             {/* Pase 763: solo se muestran los diseños que la cuenta tiene (y el que está puesto); los bloqueados no aparecen. Pase 744: el dorso del Día del Mate solo a quien lo reclamó. */}
-            {itemsDe(cat).filter((item) => estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, rangoId }) || sel[cat.campo] === item.id).map((item) => {
-              const libre = estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, rangoId });
+            {itemsDe(cat).filter((item) => estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, pioneroLiga, rangoId }) || sel[cat.campo] === item.id).map((item) => {
+              const libre = estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, pioneroLiga, rangoId });
               const activo = sel[cat.campo] === item.id;
               return (
                 <button
