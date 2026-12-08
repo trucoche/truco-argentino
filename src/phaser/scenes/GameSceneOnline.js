@@ -4474,7 +4474,7 @@ _renderizarEstado(animarReparto) {
       // arriba (245→220) para que queden alineadas al centro geométrico
       // real del paño (la fila de botones ahora vive en una sola línea
       // más abajo, dentro del panel agrandado, así que hay más aire).
-      this._dibujarDueloCartas(e.jugadasRival, e.misJugadas, this._L ? this._L.dueloY : 220 + DESC_ESCRITORIO, this._L ? this._L.dueloEscala : 0.66, 60, !!e.esMano);
+      this._dibujarDueloCartas(e.jugadasRival, e.misJugadas, this._L ? this._L.dueloY : 220 + DESC_ESCRITORIO, this._L ? this._L.dueloEscala : 0.66, 60, this._manoParaDuelo(e));
             // Pase siguiente (feedback del usuario: "deben nacer y apoyarse
             // directamente desde el marco de madera de la botonera
             // inferior, sin invadir la zona verde") — bajada 15px (490→505)
@@ -6003,7 +6003,19 @@ _dibujarFilaCartasReveladas(cartas, y) {
 // cartas (se está jugando en este momento), o hay un empate de valor
 // (parda), no hay ganador definido: se dibujan apenas superpuestas, sin
 // que ninguna tape más a la otra.
-_dibujarDueloCartas(cartasRivalArr, cartasMiasArr, yCentro, escala, depthBase, soyMano = false) {
+// Pase 798: quién era mano EN la ronda que se está mostrando. Al terminar la ronda el servidor pasa la mano al otro jugador (e.esMano se da vuelta) y, con
+  // las cartas todavía sobre la mesa, la parda (mismo valor) cambiaba de carta dibujada arriba. Con la ronda cerrada se usa el valor guardado.
+  _manoParaDuelo(e) {
+    if (e.rondaActiva !== false) {
+      this._manoRondaGuardada = { ronda: e.numeroRonda, esMano: !!e.esMano };
+      return !!e.esMano;
+    }
+    const g = this._manoRondaGuardada;
+    if (g && g.ronda === e.numeroRonda) return g.esMano;
+    return !e.esMano;   // sin dato guardado (entré con la ronda cerrada): la mano ya pasó al otro
+  }
+
+  _dibujarDueloCartas(cartasRivalArr, cartasMiasArr, yCentro, escala, depthBase, soyMano = false) {
     const cartasRival = cartasRivalArr || [];
     const cartasMias = cartasMiasArr || [];
     const cantidad = Math.max(cartasRival.length, cartasMias.length);
