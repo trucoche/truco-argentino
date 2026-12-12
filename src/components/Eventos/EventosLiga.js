@@ -19,6 +19,10 @@ export const EVENTO_ESTILO = {
 };
 // Pase 782: Día Nacional del Gaucho (6/12): mismos personajes del Día del Mate sobre fondo cuero; trae `versos` que rotan en el cartel.
 EVENTO_ESTILO.dia_del_gaucho = { fondo: 'linear-gradient(135deg, #7A4824, #4A2810)', borde: '#F5D58A', color: '#F5D58A', icono: '/assets/images/evento-dia-del-gaucho.png', etiqueta: 'DÍA DEL GAUCHO', personajes: { izquierda: '/assets/images/evento-mate-gaucha.png', derecha: '/assets/images/evento-mate-gaucho.png' } };
+// Pase 804: Regalo de Navidad (24 y 25/12): verde y dorado con la gaucha y el gaucho con gorro de Papá Noel (ver truco-backend/src/eventoNavidad.js).
+EVENTO_ESTILO.navidad = { fondo: 'linear-gradient(135deg, #24704A, #123A27)', borde: '#F2C94C', color: '#FFE08A', icono: '/assets/images/evento-navidad.png', etiqueta: 'NAVIDAD', personajes: { izquierda: '/assets/images/evento-navidad-gaucha.png', derecha: '/assets/images/evento-navidad-gaucho.png' } };
+// Pase 805: Regalo de Año Nuevo (31/12 y 1/1): rojo oscuro y dorado; el ícono son las cartas con el dorso 2027 (sin personajes).
+EVENTO_ESTILO.ano_nuevo = { fondo: 'linear-gradient(135deg, #8C1A30, #4E0A18)', borde: '#F2C94C', color: '#FFE08A', icono: '/assets/images/evento-ano-nuevo.png', etiqueta: 'AÑO NUEVO' };
 const EVENTO_POR_DEFECTO = { fondo: 'linear-gradient(135deg, #4A3226, #2E1F17)', borde: '#C9A66B', color: '#C9A66B', icono: '/assets/images/icono-misiones.png', etiqueta: 'EVENTO' };
 
 export const CSS_EVENTOS = `

@@ -50,6 +50,8 @@ export default function SelectorPersonalizacion({ usuario, token, recargarPerfil
   const esSponsor = !!(usuario && usuario.es_sponsor);
   const primeraCompra = !!(usuario && usuario.primera_compra);   // Pase 707
   const diaMate = !!(usuario && usuario.dia_mate);   // Pase 744: reclamó el regalo del Día Nacional del Mate
+  const navidad = !!(usuario && usuario.navidad);   // Pase 804: reclamó el Regalo de Navidad
+  const anoNuevo = !!(usuario && usuario.ano_nuevo);   // Pase 805: reclamó el Regalo de Año Nuevo
   const pioneroLiga = !!(usuario && usuario.pionero_liga);   // Pase 783: cumplió la meta del evento Pionero de la Liga
   const rangoId = (usuario && usuario.rango_max) || 0;   // Pase 628: mayor rango alcanzado (desbloquea el set Sol de Mayo)
 
@@ -70,7 +72,7 @@ export default function SelectorPersonalizacion({ usuario, token, recargarPerfil
   };
 
   const elegir = async (campo, item) => {
-    if (!estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, pioneroLiga, rangoId })) {
+    if (!estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, navidad, anoNuevo, pioneroLiga, rangoId })) {
       if (item.soloSponsor) {
         const apoyar = await confirmarPopup({
           titulo: 'Diseño de Sponsor',
@@ -140,8 +142,8 @@ export default function SelectorPersonalizacion({ usuario, token, recargarPerfil
           )}
           <div style={estilos.fila}>
             {/* Pase 763: solo se muestran los diseños que la cuenta tiene (y el que está puesto); los bloqueados no aparecen. Pase 744: el dorso del Día del Mate solo a quien lo reclamó. */}
-            {itemsDe(cat).filter((item) => estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, pioneroLiga, rangoId }) || sel[cat.campo] === item.id).map((item) => {
-              const libre = estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, pioneroLiga, rangoId });
+            {itemsDe(cat).filter((item) => estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, navidad, anoNuevo, pioneroLiga, rangoId }) || sel[cat.campo] === item.id).map((item) => {
+              const libre = estaDisponible(item, { kitFundador: kit, esSponsor, primeraCompra, diaMate, navidad, anoNuevo, pioneroLiga, rangoId });
               const activo = sel[cat.campo] === item.id;
               return (
                 <button
