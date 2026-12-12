@@ -4534,7 +4534,7 @@ _renderizarEquipos(e, animarReparto, hayCantoSinResolver) {
       this._L.perspRY = G.feltRY;
     }
 
-    const asientos = this._calcularAsientos(e.companeros, e.rivales);
+    const asientos = this._calcularAsientos(e.companeros, e.rivales, e);
     asientos.forEach(({ jugador, angulo, tipo }) => {
       const rad = angulo * (Math.PI / 180);
 
@@ -4650,17 +4650,33 @@ _renderizarEquipos(e, animarReparto, hayCantoSinResolver) {
     if (e.turno === 'mio') this._dibujarPlacaTurnoPropia();   // Pase 445
 }
 
-_calcularAsientos(companeros, rivales) {
+_calcularAsientos(companeros, rivales, estado) {
     const N = companeros.length + rivales.length;
     const anguloPaso = 360 / (N + 1);
 
-    const orden = [];
-    let ri = 0, ci = 0;
-    for (let i = 0; i < N; i++) {
-      if (i % 2 === 0) {
-        orden.push({ jugador: rivales[ri++], tipo: 'rival' });
-      } else {
-        orden.push({ jugador: companeros[ci++], tipo: 'companero' });
+    let orden = [];
+    // Pase 803: el truco se juega hacia la DERECHA. Con el orden real de los asientos (`ordenAsientos` + `miId`, los manda el servidor) el que juega
+    // primero después de mí queda a mi derecha y el último a mi izquierda, desde cualquier asiento. Sin esos campos (servidor viejo) queda como antes.
+    const ids = estado && estado.ordenAsientos;
+    const yo = Array.isArray(ids) ? ids.indexOf(estado.miId) : -1;
+    if (yo >= 0 && ids.length === N + 1) {
+      const buscar = (id) => {
+        const r = rivales.find((j) => j.id === id);
+        if (r) return { jugador: r, tipo: 'rival' };
+        const c = companeros.find((j) => j.id === id);
+        return c ? { jugador: c, tipo: 'companero' } : null;
+      };
+      const despuesDeMi = Array.from({ length: N }, (_, k) => buscar(ids[(yo + 1 + k) % ids.length]));
+      if (despuesDeMi.every(Boolean)) orden = despuesDeMi.reverse();
+    }
+    if (!orden.length) {
+      let ri = 0, ci = 0;
+      for (let i = 0; i < N; i++) {
+        if (i % 2 === 0) {
+          orden.push({ jugador: rivales[ri++], tipo: 'rival' });
+        } else {
+          orden.push({ jugador: companeros[ci++], tipo: 'companero' });
+        }
       }
     }
 
