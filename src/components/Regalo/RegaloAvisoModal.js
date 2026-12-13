@@ -7,6 +7,7 @@ import { mazoPorId } from '../../constants/personalizacion';
 // (panel de Ajustes → administración), la próxima vez que entra al lobby ve este cartel UNA vez.
 // GET /api/regalos/pendientes -> { regalos: [{ id, mates, mensaje }], total_mates }; al cerrar, POST /api/regalos/visto.
 
+const PAQUETE_NAVIDAD = (process.env.PUBLIC_URL || '') + '/assets/images/evento-navidad-regalo.png';
 const MONEDA = (process.env.PUBLIC_URL || '') + '/assets/images/icono-moneda.png';
 
 function encabezados(token) {
@@ -27,15 +28,21 @@ export function RegaloAvisoModal({ visible, regalos, totalMates, onCerrar }) {
         <img src={MONEDA} alt="" style={estilos.moneda} />
         <span style={estilos.monto}>+{totalMates} mates</span>
       </div>
-      {/* Pase 762: dorso desbloqueado por el regalo (Día del Mate) */}
+      {/* Pase 762: dorso desbloqueado por el regalo. Pase 806: en el regalo de Navidad el paquete va al lado del dorso. */}
       {(() => {
         const conDorso = regalos.find((r) => r.dorso);
-        if (!conDorso) return null;
-        const m = mazoPorId(conDorso.dorso);
+        const conPaquete = regalos.some((r) => r.dorso === 'navidad');
+        const m = conDorso ? mazoPorId(conDorso.dorso) : null;
+        if (!m && !conPaquete) return null;
         return (
-          <div style={estilos.dorsoCaja}>
-            <img src={m.dorso} alt="" style={{ height: 120, width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.35))' }} />
-            <span style={estilos.dorsoEtiqueta}>Dorso desbloqueado: {m.nombre}</span>
+          <div style={conPaquete ? estilos.filaNavidad : undefined}>
+            {conPaquete && <img src={PAQUETE_NAVIDAD} alt="" style={estilos.paquete} />}
+            {m && (
+              <div style={estilos.dorsoCaja}>
+                <img src={m.dorso} alt="" style={{ height: 120, width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.35))' }} />
+                <span style={estilos.dorsoEtiqueta}>Dorso desbloqueado: {m.nombre}</span>
+              </div>
+            )}
           </div>
         );
       })()}
@@ -92,6 +99,8 @@ const estilos = {
   premio: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 10 },
   moneda: { width: 40, height: 40, objectFit: 'contain' },
   monto: { fontWeight: 800, fontSize: 26, color: '#4A2C2A' },
+  filaNavidad: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, margin: '0 0 6px' },
+  paquete: { height: 150, width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.35))' },
   dorsoCaja: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, margin: '4px 0 10px' },
   dorsoEtiqueta: { fontFamily: "'Nunito', sans-serif", fontWeight: 800, fontSize: 13, color: '#B9770E' },
   mensaje: { margin: '6px 0', fontFamily: "'Nunito', sans-serif", fontWeight: 700, fontSize: 15, color: '#4A2C2A', textAlign: 'center', lineHeight: 1.35 },

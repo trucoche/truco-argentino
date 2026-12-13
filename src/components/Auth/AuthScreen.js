@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { leerOrigen } from '../../utils/origenRegistro';
 import { API_URL as BASE_URL } from '../../config';
+import useTemaFestivo from '../../hooks/useTemaFestivo';   // Pase 806
 
 const API_URL = `${BASE_URL}/api/auth`;
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
@@ -83,6 +84,7 @@ const CSS_AUTH_CEL = `
 `;
 
 export default function AuthScreen({ onLoginExitoso, onOlvidoPassword, onIrAnotador, musicaMuteada, onToggleMusica }) {
+  const { logo: logoTema } = useTemaFestivo();   // Pase 806: logo navideño por fecha (15/12 al 7/1)
   const [modo, setModo] = useState('login');
   const esCel = useEsCelAuth();
   const appRef = useRef(null);
@@ -307,7 +309,7 @@ useEffect(() => {
     <div ref={appRef} className="au-app" style={esCel && escalaAuth < 1 ? { ...estilos.app, transform: `scale(${escalaAuth})` } : estilos.app}>
 
         <div className="au-logowrap" style={estilos.logoWrap}>
-          <img src="/assets/trucoche-logo.png" alt="TrucoChe" className="au-logo" style={estilos.logoCompleto} />
+          <img src={logoTema} alt="TrucoChe" className="au-logo" style={estilos.logoCompleto} />
           <div className="au-sub" style={estilos.logoSub}>che, ¿un truquito?</div>
         </div>
 
