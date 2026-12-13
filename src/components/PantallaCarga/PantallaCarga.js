@@ -1,6 +1,6 @@
 import React from 'react';
 import './pantalla-carga.css';
-import useTemaFestivo from '../../hooks/useTemaFestivo';   // Pase 806
+import LogoTruco from '../LogoTruco/LogoTruco';   // Pase 806/807: logo navideño por fecha
 
 // Centésimo cuadragésimo sexto pase — el usuario pidió mejorar las
 // pantallas de carga: reemplaza los `<p>Cargando...</p>` sueltos por un
@@ -24,11 +24,10 @@ import useTemaFestivo from '../../hooks/useTemaFestivo';   // Pase 806
 const C = { chocolate: '#4A2C2A', crema: '#FFF8ED', dorado: '#FFB627', doradoClaro: '#FFD668', textoClaro: '#7a6660' };
 
 export default function PantallaCarga({ mensaje = 'Cargando...', completa = false, conLogo = true, tema = 'oscuro' }) {
-  const { logo } = useTemaFestivo();   // Pase 806: logo navideño por fecha
   const esClaro = tema === 'claro';
   const contenido = (
     <div style={estilos.contenido}>
-      {conLogo && <img src={logo} alt="TrucoChe" style={estilos.logo} />}
+      {conLogo && <LogoTruco style={estilos.logo} />}
       <div style={{ ...estilos.barraFondo, ...(esClaro ? estilos.barraFondoClaro : {}) }}>
         <div className="pc-barra-relleno" style={estilos.barraRelleno} />
       </div>

@@ -16,6 +16,7 @@ function porReloj() {
 
 export const LOGO_NORMAL = '/assets/trucoche-logo.png';
 export const LOGO_NAVIDAD = '/assets/trucoche-logo-navidad.png';
+export const LOGO_NAVIDAD_2 = '/assets/trucoche-logo-navidad-2.png';   // Pase 807: misma imagen con las lamparitas de otro color (parpadeo)
 
 export default function useTemaFestivo() {
   const [navidad, setNavidad] = useState(respuestaServidor === null ? porReloj() : respuestaServidor);
