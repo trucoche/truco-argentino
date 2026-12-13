@@ -7,7 +7,11 @@ import { mazoPorId } from '../../constants/personalizacion';
 // (panel de Ajustes → administración), la próxima vez que entra al lobby ve este cartel UNA vez.
 // GET /api/regalos/pendientes -> { regalos: [{ id, mates, mensaje }], total_mates }; al cerrar, POST /api/regalos/visto.
 
-const PAQUETE_NAVIDAD = (process.env.PUBLIC_URL || '') + '/assets/images/evento-navidad-regalo.png';
+// Pase 806/809: paquete de regalo que acompaña al dorso en el cartel (solo Navidad y Año Nuevo).
+const PAQUETES_REGALO = {
+  navidad: (process.env.PUBLIC_URL || '') + '/assets/images/evento-navidad-regalo.png',
+  'ano-nuevo-2027': (process.env.PUBLIC_URL || '') + '/assets/images/evento-ano-nuevo-regalo.png',
+};
 const MONEDA = (process.env.PUBLIC_URL || '') + '/assets/images/icono-moneda.png';
 
 function encabezados(token) {
@@ -28,15 +32,15 @@ export function RegaloAvisoModal({ visible, regalos, totalMates, onCerrar }) {
         <img src={MONEDA} alt="" style={estilos.moneda} />
         <span style={estilos.monto}>+{totalMates} mates</span>
       </div>
-      {/* Pase 762: dorso desbloqueado por el regalo. Pase 806: en el regalo de Navidad el paquete va al lado del dorso. */}
+      {/* Pase 762: dorso desbloqueado por el regalo. Pase 806: en los regalos de Navidad y Año Nuevo el paquete va al lado del dorso. */}
       {(() => {
         const conDorso = regalos.find((r) => r.dorso);
-        const conPaquete = regalos.some((r) => r.dorso === 'navidad');
+        const paquete = conDorso ? PAQUETES_REGALO[conDorso.dorso] : null;
         const m = conDorso ? mazoPorId(conDorso.dorso) : null;
-        if (!m && !conPaquete) return null;
+        if (!m && !paquete) return null;
         return (
-          <div style={conPaquete ? estilos.filaNavidad : undefined}>
-            {conPaquete && <img src={PAQUETE_NAVIDAD} alt="" style={estilos.paquete} />}
+          <div style={paquete ? estilos.filaNavidad : undefined}>
+            {paquete && <img src={paquete} alt="" style={estilos.paquete} />}
             {m && (
               <div style={estilos.dorsoCaja}>
                 <img src={m.dorso} alt="" style={{ height: 120, width: 'auto', objectFit: 'contain', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.35))' }} />
